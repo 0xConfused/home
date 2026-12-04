@@ -92,8 +92,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           {[
             { id: 'properties', label: 'Featured' },
             { id: 'routes', label: 'Applications' },
-            { id: 'faq', label: 'FAQ' },
             { id: 'resources', label: 'Resources' },
+            { id: 'faq', label: 'FAQ' },
             { id: 'media', label: 'Media' },
           ].map((item) => (
             <a

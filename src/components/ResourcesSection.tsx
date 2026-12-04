@@ -77,7 +77,7 @@ export const ResourcesSection: React.FC = () => {
             id="resources-heading"
             className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
           >
-            04. Suggested Resources
+            03. Suggested Resources
           </h2>
         </div>
 

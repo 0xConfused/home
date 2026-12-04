@@ -10,7 +10,7 @@ interface FullscreenHeroStageProps {
   headerVisible: boolean;
   heroDismissed: boolean;
   onEnterContent: () => void;
-  onScrambleComplete?: () => void;
+  onScrambleComplete?: (durationMs: number) => void;
 }
 
 export const FullscreenHeroStage: React.FC<FullscreenHeroStageProps> = ({

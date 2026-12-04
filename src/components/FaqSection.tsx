@@ -27,7 +27,7 @@ export const FaqSection: React.FC = () => {
             id="faq-heading"
             className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
           >
-            03. FAQ
+            04. FAQ
           </h2>
         </div>
 

@@ -41,6 +41,7 @@ export default function App() {
   const initialTitleLockRef = useRef<boolean>(false);
   const introFramesDoneRef = useRef<boolean>(false);
   const scrambleDoneRef = useRef<boolean>(false);
+  const scrambleDurationRef = useRef<number>(900);
   const autoEnterScheduledRef = useRef<boolean>(false);
   const autoEnterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,7 +79,7 @@ export default function App() {
       if (initialTitleLockRef.current && !heroDismissedRef.current) {
         enterContentRef.current?.();
       }
-    }, 1000);
+    }, scrambleDurationRef.current);
   }, []);
 
   useEffect(() => {
@@ -598,10 +599,14 @@ export default function App() {
 
   enterContentRef.current = handleEnterContent;
 
-  const handleHeroScrambleComplete = useCallback(() => {
-    scrambleDoneRef.current = true;
-    maybeScheduleAutoEnter();
-  }, [maybeScheduleAutoEnter]);
+  const handleHeroScrambleComplete = useCallback(
+    (durationMs: number) => {
+      scrambleDurationRef.current = durationMs;
+      scrambleDoneRef.current = true;
+      maybeScheduleAutoEnter();
+    },
+    [maybeScheduleAutoEnter]
+  );
 
   const handleScrollTop = useCallback(() => {
     cancelEnterRef.current?.();
@@ -702,9 +707,9 @@ export default function App() {
             onSelectProperty={handleSelectProperty}
           />
 
-          <FaqSection />
-
           <ResourcesSection />
+
+          <FaqSection />
 
           <MediaSection />
         </div>

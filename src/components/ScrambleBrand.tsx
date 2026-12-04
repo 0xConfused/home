@@ -13,7 +13,7 @@ interface ScrambleBrandProps {
   triggerKey?: number;
   cooldownMs?: number;
   deferUntilTrigger?: boolean;
-  onScrambleComplete?: () => void;
+  onScrambleComplete?: (durationMs: number) => void;
 }
 
 export const ScrambleBrand: React.FC<ScrambleBrandProps> = ({
@@ -29,7 +29,9 @@ export const ScrambleBrand: React.FC<ScrambleBrandProps> = ({
   const [scrambleText, setScrambleText] = useState<string>(BRAND_NAME);
   const lastScrambleAtRef = useRef<number>(0);
   const scrambleIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const onScrambleCompleteRef = useRef<(() => void) | undefined>(onScrambleComplete);
+  const onScrambleCompleteRef = useRef<((durationMs: number) => void) | undefined>(
+    onScrambleComplete
+  );
 
   useEffect(() => {
     onScrambleCompleteRef.current = onScrambleComplete;
@@ -41,7 +43,7 @@ export const ScrambleBrand: React.FC<ScrambleBrandProps> = ({
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
       setScrambleText(BRAND_NAME);
-      onScrambleCompleteRef.current?.();
+      onScrambleCompleteRef.current?.(0);
       return;
     }
 
@@ -49,6 +51,7 @@ export const ScrambleBrand: React.FC<ScrambleBrandProps> = ({
       clearInterval(scrambleIntervalRef.current);
     }
 
+    const startedAt = performance.now();
     let iteration = 0;
     scrambleIntervalRef.current = setInterval(() => {
       setScrambleText(
@@ -68,7 +71,8 @@ export const ScrambleBrand: React.FC<ScrambleBrandProps> = ({
           scrambleIntervalRef.current = null;
         }
         setScrambleText(BRAND_NAME);
-        onScrambleCompleteRef.current?.();
+        const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+        onScrambleCompleteRef.current?.(durationMs);
       }
       iteration += 1 / 3;
     }, 30);

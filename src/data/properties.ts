@@ -600,6 +600,19 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
   },
   {
     index: '11',
+    title: 'YaraDbg',
+    domain: 'yaradbg.dev',
+    url: 'https://yaradbg.dev/',
+    category: 'Detection & Recon',
+    note: 'Web-based YARA rule debugger for root-cause expression evaluation, matched-string inspection, and local file analysis.',
+    tags: [
+      'Rule Match Root-Cause Analysis',
+      'Condition & Expression Tracing',
+      'Interactive YARA Intellisense',
+    ],
+  },
+  {
+    index: '12',
     title: 'SkullSecurity: x86 Registers',
     domain: 'skullsecurity.org',
     url: 'https://www.skullsecurity.org/wiki/Registers',
@@ -612,7 +625,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '12',
+    index: '13',
     title: 'Windows Shellcoding — Part 1',
     domain: 'cocomelonc.github.io',
     url: 'https://cocomelonc.github.io/tutorial/2021/10/27/windows-shellcoding-1.html',
@@ -625,7 +638,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '13',
+    index: '14',
     title: 'Writing Windows Shellcode',
     domain: 'idafchev.github.io',
     url: 'https://idafchev.github.io/exploit/2017/09/26/writing_windows_shellcode.html',
@@ -638,7 +651,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '14',
+    index: '15',
     title: 'x86 Opcode & Instruction Reference',
     domain: 'ref.x86asm.net',
     url: 'http://ref.x86asm.net/coder32.html',
@@ -651,7 +664,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '15',
+    index: '16',
     title: 'LookSei Labs Blog',
     domain: 'blog.looksei.com',
     url: 'https://blog.looksei.com/',
@@ -664,7 +677,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '16',
+    index: '17',
     title: 'Microcorruption',
     domain: 'microcorruption.com',
     url: 'https://microcorruption.com/',
@@ -677,7 +690,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '17',
+    index: '18',
     title: 'PCB ReTrace Studio',
     domain: 'pcb.etaras.com',
     url: 'https://pcb.etaras.com/studio.html',
@@ -690,7 +703,20 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '18',
+    index: '19',
+    title: 'Edge Tools',
+    domain: 'app.edgetools.io',
+    url: 'https://app.edgetools.io/',
+    category: 'Utilities',
+    note: 'Client-side browser suite of developer and network utilities including a cURL playground, remote module imports, and CORS relay support.',
+    tags: [
+      'In-Browser cURL Playground',
+      'CORS Relay Bridge Extension',
+      'Client-Side File & Module Tools',
+    ],
+  },
+  {
+    index: '20',
     title: 'Free Public APIs',
     domain: 'free-apis.github.io',
     url: 'https://free-apis.github.io/#/browse',
@@ -703,7 +729,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '19',
+    index: '21',
     title: 'GCHQ CyberChef',
     domain: 'gchq.github.io',
     url: 'https://gchq.github.io/CyberChef/',
@@ -716,7 +742,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '20',
+    index: '22',
     title: 'OffsecKit Tools',
     domain: 'offseckit.com',
     url: 'https://offseckit.com/tools',
@@ -729,7 +755,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '21',
+    index: '23',
     title: 'regex101',
     domain: 'regex101.com',
     url: 'https://regex101.com/',
@@ -742,7 +768,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
     ],
   },
   {
-    index: '22',
+    index: '24',
     title: 'webcrack',
     domain: 'webcrack.netlify.app',
     url: 'https://webcrack.netlify.app/',
