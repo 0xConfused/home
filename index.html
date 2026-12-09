@@ -8,7 +8,7 @@
           if ('scrollRestoration' in window.history) {
             window.history.scrollRestoration = 'manual';
           }
-          if (!window.location.hash || window.location.hash === '#top') {
+          if (!window.location.hash || window.location.hash === '#splash' || window.location.hash === '#top') {
             window.scrollTo(0, 0);
           }
         } catch (e) {}

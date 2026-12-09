@@ -7,12 +7,14 @@ import { ScrambleBrand } from './ScrambleBrand';
 interface HomeHeaderProps {
   visible: boolean;
   onScrollTop: () => void;
+  onNavigateSection: (id: string) => void;
   wordmarkRef: React.RefObject<HTMLSpanElement | null>;
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
   visible,
   onScrollTop,
+  onNavigateSection,
   wordmarkRef,
 }) => {
   return (
@@ -90,8 +92,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           className="hidden md:flex items-center gap-6 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#8c8c8c]"
         >
           {[
-            { id: 'properties', label: 'Featured' },
-            { id: 'routes', label: 'Applications' },
+            { id: 'featured', label: 'Featured' },
+            { id: 'applications', label: 'Applications' },
             { id: 'resources', label: 'Resources' },
             { id: 'faq', label: 'FAQ' },
             { id: 'media', label: 'Media' },
@@ -102,7 +104,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               onClick={(e) => {
                 e.preventDefault();
                 e.currentTarget.blur();
-                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                onNavigateSection(item.id);
               }}
               className="hover:text-[#f0f0f0] hover:underline decoration-[#c30800] underline-offset-4 transition-colors whitespace-nowrap shrink-0 py-2"
             >

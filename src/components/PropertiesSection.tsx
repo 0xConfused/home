@@ -182,8 +182,8 @@ export const PropertiesSection: React.FC = () => {
 
   return (
     <section
-      id="properties"
-      aria-labelledby="properties-heading"
+      id="featured"
+      aria-labelledby="featured-heading"
       className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-12 scroll-mt-0"
     >
       {/* Unified Title Header & Attached Carousel */}
@@ -198,7 +198,7 @@ export const PropertiesSection: React.FC = () => {
               0xconfused.com · Live Applications &amp; Curated Resources
             </p>
             <h2
-              id="properties-heading"
+              id="featured-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[#f0f0f0] text-balance"
             >
               01. Featured

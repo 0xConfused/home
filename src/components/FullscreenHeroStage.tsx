@@ -100,10 +100,10 @@ export const FullscreenHeroStage: React.FC<FullscreenHeroStageProps> = ({
         </div>
       </div>
 
-      {/* 100vh Title Page — collapsed once dismissed via 0xCONFUSED click until user clicks a top link */}
+      {/* 100vh Title Page — collapsed once dismissed until user jumps to #splash or clicks 0xCONFUSED */}
       {!heroDismissed && (
         <section
-          id="top"
+          id="splash"
           ref={stageRef}
           aria-label="0xCONFUSED Title Page"
           className="hero-scroll-stage relative h-[100dvh] min-h-screen w-full bg-transparent z-[5] pointer-events-none"

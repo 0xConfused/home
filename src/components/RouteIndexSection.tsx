@@ -22,8 +22,8 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
 
   return (
     <section
-      id="routes"
-      aria-labelledby="routes-heading"
+      id="applications"
+      aria-labelledby="applications-heading"
       className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20"
     >
       <div className="scroll-reveal border border-[#383838] bg-[#141414]/88 backdrop-blur-[2px]">
@@ -36,7 +36,7 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
               Architecture &amp; Capabilities Breakdown
             </p>
             <h2
-              id="routes-heading"
+              id="applications-heading"
               className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
             >
               02. Applications

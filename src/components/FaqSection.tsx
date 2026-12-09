@@ -5,7 +5,7 @@ import { Plus, Minus } from 'lucide-react';
 import { FAQ_ITEMS } from '../data/properties';
 
 export const FaqSection: React.FC = () => {
-  const [openIndex, setOpenIndex] = useState<string | null>(FAQ_ITEMS[0]?.index ?? null);
+  const [openIndex, setOpenIndex] = useState<string | null>(null);
 
   const toggleItem = (index: string) => {
     setOpenIndex((prev) => (prev === index ? null : index));

@@ -25,21 +25,43 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+const CONTENT_SECTION_IDS = new Set([
+  'featured',
+  'applications',
+  'resources',
+  'faq',
+  'media',
+]);
+
+function normalizeHashTarget(hash: string): string | null {
+  const raw = hash.replace(/^#/, '').trim().toLowerCase();
+  if (!raw) return null;
+  if (raw === 'top') return 'splash';
+  return raw;
+}
+
 export default function App() {
+  const [initialHashTarget] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? normalizeHashTarget(window.location.hash) : null
+  );
+  const startsInContentSection = Boolean(
+    initialHashTarget && CONTENT_SECTION_IDS.has(initialHashTarget)
+  );
+
   const rootRef = useRef<HTMLDivElement | null>(null);
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const headerWordmarkRef = useRef<HTMLSpanElement | null>(null);
   const floatingWordmarkRef = useRef<HTMLDivElement | null>(null);
   const hasTriggeredRevealScrambleRef = useRef<boolean>(false);
-  const introLogoPRef = useRef<number>(0);
-  const introTextPRef = useRef<number>(0);
+  const introLogoPRef = useRef<number>(startsInContentSection ? 1 : 0);
+  const introTextPRef = useRef<number>(startsInContentSection ? 1 : 0);
 
-  const heroDismissedRef = useRef<boolean>(false);
+  const heroDismissedRef = useRef<boolean>(startsInContentSection);
   const enteringRef = useRef<boolean>(false);
   const returningTopRef = useRef<boolean>(false);
   const contentLockPendingRef = useRef<boolean>(false);
   const initialTitleLockRef = useRef<boolean>(false);
-  const introFramesDoneRef = useRef<boolean>(false);
+  const introFramesDoneRef = useRef<boolean>(startsInContentSection);
   const scrambleDoneRef = useRef<boolean>(false);
   const scrambleDurationRef = useRef<number>(900);
   const autoEnterScheduledRef = useRef<boolean>(false);
@@ -53,9 +75,10 @@ export default function App() {
   const enterContentRef = useRef<(() => void) | null>(null);
   const pendingDismissRef = useRef<{ prevScrollY: number; heroHeight: number } | null>(null);
   const pendingRestoreRef = useRef<{ prevScrollY: number; smooth: boolean } | null>(null);
+  const pendingHashScrollRef = useRef<{ id: string; smooth: boolean } | null>(null);
 
-  const [headerVisible, setHeaderVisible] = useState(false);
-  const [heroDismissed, setHeroDismissed] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(startsInContentSection);
+  const [heroDismissed, setHeroDismissed] = useState(startsInContentSection);
   const [scrambleTrigger, setScrambleTrigger] = useState(0);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>(
     CONFUSED_PROPERTIES[0].id
@@ -83,11 +106,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const loadsToTitleCard =
+    const loadsWithAutoTitleLock =
+      typeof window !== 'undefined' && !window.location.hash;
+    const loadsToSplashTop =
       typeof window !== 'undefined' &&
-      (!window.location.hash || window.location.hash === '#top');
+      (!window.location.hash || normalizeHashTarget(window.location.hash) === 'splash');
 
-    if (loadsToTitleCard) {
+    if (loadsWithAutoTitleLock) {
       initialTitleLockRef.current = true;
     }
 
@@ -96,7 +121,7 @@ export default function App() {
         if ('scrollRestoration' in window.history) {
           window.history.scrollRestoration = 'manual';
         }
-        if (loadsToTitleCard) {
+        if (loadsToSplashTop) {
           window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         }
       } catch {}
@@ -106,7 +131,7 @@ export default function App() {
 
     let scrollRafId: number | null = null;
     let introRafId: number | null = null;
-    let lastVisible = false;
+    let lastVisible = heroDismissedRef.current;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -243,7 +268,18 @@ export default function App() {
     applyVisualStateRef.current = applyVisualState;
 
     const onScroll = () => {
-      if (initialTitleLockRef.current && !enteringRef.current && !heroDismissedRef.current) {
+      const currentHashTarget =
+        typeof window !== 'undefined' ? normalizeHashTarget(window.location.hash) : null;
+      const hashTargetsContent = Boolean(
+        currentHashTarget && CONTENT_SECTION_IDS.has(currentHashTarget)
+      );
+
+      if (
+        initialTitleLockRef.current &&
+        !enteringRef.current &&
+        !heroDismissedRef.current &&
+        !hashTargetsContent
+      ) {
         if (window.scrollY !== 0) {
           window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         }
@@ -387,7 +423,15 @@ export default function App() {
 
     updateBrandMetrics();
     applyVisualState();
-    introRafId = window.requestAnimationFrame(runIntroFrame);
+    if (startsInContentSection && initialHashTarget) {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById(initialHashTarget)
+          ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    } else if (!heroDismissedRef.current) {
+      introRafId = window.requestAnimationFrame(runIntroFrame);
+    }
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
@@ -397,7 +441,7 @@ export default function App() {
     }
 
     const onLoad = () => {
-      if (!heroDismissedRef.current && !enteringRef.current) {
+      if (!heroDismissedRef.current && !enteringRef.current && loadsToSplashTop) {
         resetScrollToTop();
       }
       applyVisualState();
@@ -432,10 +476,32 @@ export default function App() {
       window.removeEventListener('keydown', onTitleLockKeyDown);
       window.removeEventListener('resize', onResize);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [maybeScheduleAutoEnter]);
 
   useLayoutEffect(() => {
     heroDismissedRef.current = heroDismissed;
+
+    if (heroDismissed && pendingHashScrollRef.current) {
+      const { id, smooth } = pendingHashScrollRef.current;
+      pendingHashScrollRef.current = null;
+      pendingDismissRef.current = null;
+      if (smooth) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        applyVisualStateRef.current?.();
+        window.requestAnimationFrame(() => {
+          document
+            .getElementById(id)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        applyVisualStateRef.current?.();
+      }
+      return;
+    }
 
     if (heroDismissed && pendingDismissRef.current) {
       const { prevScrollY, heroHeight } = pendingDismissRef.current;
@@ -503,6 +569,13 @@ export default function App() {
     if (autoEnterTimerRef.current !== null) {
       clearTimeout(autoEnterTimerRef.current);
       autoEnterTimerRef.current = null;
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      normalizeHashTarget(window.location.hash) === 'splash'
+    ) {
+      window.history.replaceState(null, '', '#featured');
     }
 
     cancelEnterRef.current?.();
@@ -608,9 +681,10 @@ export default function App() {
     [maybeScheduleAutoEnter]
   );
 
-  const handleScrollTop = useCallback(() => {
+  const scrollToSplash = useCallback((updateHash: boolean) => {
     cancelEnterRef.current?.();
     initialTitleLockRef.current = false;
+    pendingHashScrollRef.current = null;
     if (autoEnterTimerRef.current !== null) {
       clearTimeout(autoEnterTimerRef.current);
       autoEnterTimerRef.current = null;
@@ -619,6 +693,14 @@ export default function App() {
     if (dismissDebounceTimerRef.current !== null) {
       clearTimeout(dismissDebounceTimerRef.current);
       dismissDebounceTimerRef.current = null;
+    }
+
+    if (
+      updateHash &&
+      typeof window !== 'undefined' &&
+      normalizeHashTarget(window.location.hash) !== 'splash'
+    ) {
+      window.history.pushState(null, '', '#splash');
     }
 
     const activeEl = document.activeElement;
@@ -668,6 +750,102 @@ export default function App() {
     });
   }, []);
 
+  const handleScrollTop = useCallback(() => {
+    scrollToSplash(true);
+  }, [scrollToSplash]);
+
+  const jumpToSection = useCallback(
+    (sectionId: string, options: { updateHash: boolean; smooth: boolean }) => {
+      if (!CONTENT_SECTION_IDS.has(sectionId)) return;
+
+      initialTitleLockRef.current = false;
+      if (autoEnterTimerRef.current !== null) {
+        clearTimeout(autoEnterTimerRef.current);
+        autoEnterTimerRef.current = null;
+      }
+      returningTopRef.current = false;
+      contentLockPendingRef.current = false;
+      if (dismissDebounceTimerRef.current !== null) {
+        clearTimeout(dismissDebounceTimerRef.current);
+        dismissDebounceTimerRef.current = null;
+      }
+      if (returnFallbackTimerRef.current !== null) {
+        clearTimeout(returnFallbackTimerRef.current);
+        returnFallbackTimerRef.current = null;
+      }
+
+      if (
+        options.updateHash &&
+        typeof window !== 'undefined' &&
+        normalizeHashTarget(window.location.hash) !== sectionId
+      ) {
+        window.history.pushState(null, '', `#${sectionId}`);
+      }
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const shouldSmooth = options.smooth && !prefersReducedMotion;
+
+      if (!heroDismissedRef.current) {
+        if (sectionId === 'featured' && shouldSmooth) {
+          handleEnterContent();
+          return;
+        }
+        cancelEnterRef.current?.();
+        pendingHashScrollRef.current = { id: sectionId, smooth: shouldSmooth };
+        heroDismissedRef.current = true;
+        setHeroDismissed(true);
+        return;
+      }
+
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: shouldSmooth ? 'smooth' : 'auto', block: 'start' });
+    },
+    [handleEnterContent]
+  );
+
+  const handleNavigateSection = useCallback(
+    (sectionId: string) => {
+      jumpToSection(sectionId, { updateHash: true, smooth: true });
+    },
+    [jumpToSection]
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const target = normalizeHashTarget(window.location.hash);
+      if (!target) {
+        if (heroDismissedRef.current) {
+          const prefersReducedMotion =
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          });
+        }
+        return;
+      }
+
+      if (target === 'splash') {
+        scrollToSplash(false);
+        return;
+      }
+
+      if (CONTENT_SECTION_IDS.has(target)) {
+        jumpToSection(target, {
+          updateHash: false,
+          smooth: heroDismissedRef.current,
+        });
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [scrollToSplash, jumpToSection]);
+
   const handleSelectProperty = useCallback((property: ConfusedProperty) => {
     setSelectedPropertyId(property.id);
   }, []);
@@ -680,6 +858,7 @@ export default function App() {
       <HomeHeader
         visible={headerVisible}
         onScrollTop={handleScrollTop}
+        onNavigateSection={handleNavigateSection}
         wordmarkRef={headerWordmarkRef}
       />
 

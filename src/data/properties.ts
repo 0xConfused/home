@@ -292,12 +292,6 @@ export interface FaqItem {
   answer: string;
 }
 
-const NOW = new Date();
-const RESEARCHER_START_YEAR = 2019;
-const YEARS_AS_RESEARCHER = Math.max(1, NOW.getFullYear() - RESEARCHER_START_YEAR);
-const DETECTION_MONTHS = (NOW.getFullYear() - 2024) * 12 + (NOW.getMonth() - 5);
-const YEARS_AS_DETECTION_ENGINEER = Math.max(1, Math.floor(DETECTION_MONTHS / 12));
-
 export interface MediaVariant {
   id: string;
   label: string;
@@ -409,40 +403,33 @@ export const MEDIA_ASSETS: MediaAsset[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     index: '01',
-    tag: 'ECOSYSTEM',
-    question: 'What is 0xCONFUSED?',
-    answer:
-      `0xCONFUSED is my username, a play on type confusion (and occasionally how I feel trying to make sense of NVD writeups). After more than ${YEARS_AS_RESEARCHER} ${YEARS_AS_RESEARCHER === 1 ? 'year' : 'years'} in cybersecurity research and over ${YEARS_AS_DETECTION_ENGINEER} ${YEARS_AS_DETECTION_ENGINEER === 1 ? 'year' : 'years'} in detection engineering, I started collecting my standalone tools here. Some were built out of necessity for threat triage, and others just seemed fun to work on.`,
-  },
-  {
-    index: '02',
     tag: 'PRIVACY',
     question: 'Does any 0xconfused.com tool track users or store PII?',
     answer:
       'No. All properties operate without analytics beacons, tracking cookies, or third-party telemetry scripts. Processing stays client-side in your browser session or queries public protocol endpoints directly without retaining PII. However, requests sent to free third-party APIs, public CORS proxies, or external lookup services rely on infrastructure outside the control of 0xconfused.com applications, and their data handling or logging policies are governed by those external providers.',
   },
   {
-    index: '03',
+    index: '02',
     tag: 'RECON',
     question: 'Why is ./crawler only returning one result?',
     answer:
       'Browsers enforce Cross-Origin Resource Sharing (CORS): unless the target server sends Access-Control-Allow-Origin headers permitting crawler.0xconfused.com, the browser blocks reading the page body, so ./crawler cannot parse links and stops after the initial target entry. In Recon Parameters, No Proxy (Direct) works only on CORS-enabled or same-origin targets; Public Proxy routes requests through CORS relays (such as cors.dev, corsproxy.io, or codetabs) that inject the response header though they may face rate limits; and Custom Proxy sends fetches through your own proxy endpoint to bypass CORS without shared public limits.',
   },
   {
-    index: '04',
+    index: '03',
     tag: 'SANDBOX',
     question: 'Why is my output file from ./jekyll not running the JavaScript?',
     answer:
       'Execution depends heavily on how and where the HTML output is opened. Opening a file directly over file:// enforces opaque origin rules that block ES modules, fetch calls, storage APIs, and cross-origin canvas reads; serving over http:// or https:// is often required. Host environments can also block scripts via Content Security Policy (CSP script-src/nonces), <iframe sandbox> restrictions, or previewers/viewers that strip inline <script> tags and event handlers (such as image onerror triggers). Check the browser DevTools console for CSP, CORS, or syntax errors, verify JS execution is enabled in the viewer, and confirm the target HTML includes the expected DOM hooks before delivery.',
   },
   {
-    index: '05',
+    index: '04',
     tag: 'ENGINE',
     question: 'Can I play ./go online?',
     answer: 'No.',
   },
   {
-    index: '06',
+    index: '05',
     tag: 'LICENSE',
     question: 'How are the applications licensed and hosted?',
     answer:
