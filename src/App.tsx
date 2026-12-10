@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { HomeHeader } from './components/HomeHeader';
 import { FullscreenHeroStage } from './components/FullscreenHeroStage';
+import {
+  FavoritesOutOfDateInfo,
+  FavoritesSection,
+} from './components/FavoritesSection';
 import { PropertiesSection } from './components/PropertiesSection';
 import { RouteIndexSection } from './components/RouteIndexSection';
 import { FaqSection } from './components/FaqSection';
@@ -10,6 +14,16 @@ import { ResourcesSection } from './components/ResourcesSection';
 import { MediaSection } from './components/MediaSection';
 import { HomeFooter } from './components/HomeFooter';
 import { CONFUSED_PROPERTIES, ConfusedProperty } from './data/properties';
+import {
+  FavoritesState,
+  FavoriteToken,
+  loadFavoritesFromCookie,
+  makeAppToken,
+  makeResourceToken,
+  parseFavoriteToken,
+  sanitizeFavoriteTokens,
+  saveFavoritesToCookie,
+} from './utils/favoritesCookie';
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -26,6 +40,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 const CONTENT_SECTION_IDS = new Set([
+  'favorites',
   'featured',
   'applications',
   'resources',
@@ -41,6 +56,33 @@ function normalizeHashTarget(hash: string): string | null {
 }
 
 export default function App() {
+  const [initialCookieLoad] = useState(() => loadFavoritesFromCookie());
+  const [favorites, setFavorites] = useState<FavoritesState>(
+    () => initialCookieLoad.state
+  );
+  const [favoritesOutOfDate, setFavoritesOutOfDate] =
+    useState<FavoritesOutOfDateInfo | null>(() =>
+      initialCookieLoad.status === 'out_of_date'
+        ? { cookieVersion: initialCookieLoad.cookieVersion }
+        : null
+    );
+  const hasFavorites = favorites.tokens.length > 0;
+
+  const { favoriteAppIds, favoriteResourceUrls } = useMemo(() => {
+    const appIds: string[] = [];
+    const resourceUrls: string[] = [];
+    for (const token of favorites.tokens) {
+      const parsed = parseFavoriteToken(token);
+      if (!parsed) continue;
+      if (parsed.kind === 'app') {
+        appIds.push(parsed.id);
+      } else {
+        resourceUrls.push(parsed.url);
+      }
+    }
+    return { favoriteAppIds: appIds, favoriteResourceUrls: resourceUrls };
+  }, [favorites.tokens]);
+
   const [initialHashTarget] = useState<string | null>(() =>
     typeof window !== 'undefined' ? normalizeHashTarget(window.location.hash) : null
   );
@@ -76,6 +118,10 @@ export default function App() {
   const pendingDismissRef = useRef<{ prevScrollY: number; heroHeight: number } | null>(null);
   const pendingRestoreRef = useRef<{ prevScrollY: number; smooth: boolean } | null>(null);
   const pendingHashScrollRef = useRef<{ id: string; smooth: boolean } | null>(null);
+  const pendingFavoriteScrollAnchorRef = useRef<{
+    el: HTMLElement;
+    prevTop: number;
+  } | null>(null);
 
   const [headerVisible, setHeaderVisible] = useState(startsInContentSection);
   const [heroDismissed, setHeroDismissed] = useState(startsInContentSection);
@@ -425,8 +471,13 @@ export default function App() {
     applyVisualState();
     if (startsInContentSection && initialHashTarget) {
       window.requestAnimationFrame(() => {
+        const resolvedId =
+          initialHashTarget === 'favorites' &&
+          !document.getElementById('favorites')
+            ? 'featured'
+            : initialHashTarget;
         document
-          .getElementById(initialHashTarget)
+          .getElementById(resolvedId)
           ?.scrollIntoView({ behavior: 'auto', block: 'start' });
       });
     } else if (!heroDismissedRef.current) {
@@ -595,7 +646,19 @@ export default function App() {
       0,
       document.documentElement.scrollHeight - (window.innerHeight || 0)
     );
-    const targetTop = Math.min(heroHeight, maxScrollable);
+    const hasOutOfDateWarning = Boolean(
+      document.getElementById('favorites-warning')
+    );
+    const featuredEl = hasOutOfDateWarning
+      ? null
+      : document.getElementById('featured');
+    const featuredScrollMarginTop = featuredEl
+      ? parseFloat(window.getComputedStyle(featuredEl).scrollMarginTop || '0') || 0
+      : 0;
+    const desiredTop = featuredEl
+      ? featuredEl.getBoundingClientRect().top + window.scrollY - featuredScrollMarginTop
+      : heroHeight;
+    const targetTop = Math.min(Math.max(heroHeight, desiredTop), maxScrollable);
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -604,7 +667,7 @@ export default function App() {
     if (prefersReducedMotion || targetTop <= 0) {
       initialTitleLockRef.current = false;
       pendingDismissRef.current = {
-        prevScrollY: window.scrollY,
+        prevScrollY: targetTop,
         heroHeight,
       };
       heroDismissedRef.current = true;
@@ -665,7 +728,7 @@ export default function App() {
     window.addEventListener('wheel', preventUpwardWheel, { passive: false });
     window.addEventListener('scroll', onEnterScroll, { passive: true });
     window.addEventListener('scrollend', completeEnter, { passive: true });
-    fallbackTimer = setTimeout(completeEnter, 900);
+    fallbackTimer = setTimeout(completeEnter, 1200);
 
     window.scrollTo({ top: targetTop, left: 0, behavior: 'smooth' });
   }, []);
@@ -788,7 +851,7 @@ export default function App() {
       const shouldSmooth = options.smooth && !prefersReducedMotion;
 
       if (!heroDismissedRef.current) {
-        if (sectionId === 'featured' && shouldSmooth) {
+        if (sectionId === 'featured' && !favoritesOutOfDate && shouldSmooth) {
           handleEnterContent();
           return;
         }
@@ -799,11 +862,15 @@ export default function App() {
         return;
       }
 
-      document
-        .getElementById(sectionId)
-        ?.scrollIntoView({ behavior: shouldSmooth ? 'smooth' : 'auto', block: 'start' });
+      const targetEl =
+        document.getElementById(sectionId) ??
+        (sectionId === 'favorites' ? document.getElementById('featured') : null);
+      targetEl?.scrollIntoView({
+        behavior: shouldSmooth ? 'smooth' : 'auto',
+        block: 'start',
+      });
     },
-    [handleEnterContent]
+    [favoritesOutOfDate, handleEnterContent]
   );
 
   const handleNavigateSection = useCallback(
@@ -850,6 +917,97 @@ export default function App() {
     setSelectedPropertyId(property.id);
   }, []);
 
+  useLayoutEffect(() => {
+    const anchor = pendingFavoriteScrollAnchorRef.current;
+    pendingFavoriteScrollAnchorRef.current = null;
+    if (!anchor || !anchor.el.isConnected) return;
+
+    const newTop = anchor.el.getBoundingClientRect().top;
+    const deltaY = newTop - anchor.prevTop;
+    if (Math.abs(deltaY) > 0.01) {
+      window.scrollBy({
+        top: deltaY,
+        left: 0,
+        behavior: 'auto',
+      });
+    }
+  }, [favorites]);
+
+  const captureFavoriteScrollAnchor = useCallback(
+    (anchorEl?: HTMLElement | null) => {
+      if (anchorEl && anchorEl.isConnected) {
+        pendingFavoriteScrollAnchorRef.current = {
+          el: anchorEl,
+          prevTop: anchorEl.getBoundingClientRect().top,
+        };
+      } else {
+        pendingFavoriteScrollAnchorRef.current = null;
+      }
+    },
+    []
+  );
+
+  const handleToggleFavoriteApp = useCallback(
+    (id: string, anchorEl?: HTMLElement | null) => {
+      captureFavoriteScrollAnchor(anchorEl);
+      setFavoritesOutOfDate(null);
+      const token = makeAppToken(id);
+      setFavorites((prev) => {
+        const exists = prev.tokens.includes(token);
+        const next: FavoritesState = {
+          tokens: exists
+            ? prev.tokens.filter((item) => item !== token)
+            : sanitizeFavoriteTokens([...prev.tokens, token]),
+        };
+        saveFavoritesToCookie(next);
+        return next;
+      });
+    },
+    [captureFavoriteScrollAnchor]
+  );
+
+  const handleToggleFavoriteResource = useCallback(
+    (url: string, anchorEl?: HTMLElement | null) => {
+      captureFavoriteScrollAnchor(anchorEl);
+      setFavoritesOutOfDate(null);
+      const token = makeResourceToken(url);
+      setFavorites((prev) => {
+        const exists = prev.tokens.includes(token);
+        const next: FavoritesState = {
+          tokens: exists
+            ? prev.tokens.filter((item) => item !== token)
+            : sanitizeFavoriteTokens([...prev.tokens, token]),
+        };
+        saveFavoritesToCookie(next);
+        return next;
+      });
+    },
+    [captureFavoriteScrollAnchor]
+  );
+
+  const handleReorderFavorites = useCallback((nextTokens: FavoriteToken[]) => {
+    pendingFavoriteScrollAnchorRef.current = null;
+    setFavoritesOutOfDate(null);
+    const next: FavoritesState = {
+      tokens: sanitizeFavoriteTokens(nextTokens),
+    };
+    saveFavoritesToCookie(next);
+    setFavorites(next);
+  }, []);
+
+  const handleClearFavorites = useCallback(() => {
+    pendingFavoriteScrollAnchorRef.current = null;
+    setFavoritesOutOfDate(null);
+    const empty: FavoritesState = { tokens: [] };
+    saveFavoritesToCookie(empty);
+    setFavorites(empty);
+  }, []);
+
+  const handleDismissOutOfDate = useCallback(() => {
+    setFavoritesOutOfDate(null);
+    saveFavoritesToCookie({ tokens: [] });
+  }, []);
+
   return (
     <div
       ref={rootRef}
@@ -857,6 +1015,7 @@ export default function App() {
     >
       <HomeHeader
         visible={headerVisible}
+        hasFavorites={hasFavorites}
         onScrollTop={handleScrollTop}
         onNavigateSection={handleNavigateSection}
         wordmarkRef={headerWordmarkRef}
@@ -879,14 +1038,31 @@ export default function App() {
             heroDismissed ? '' : 'border-t border-[#2e2e2e]/60'
           }`}
         >
-          <PropertiesSection />
+          <FavoritesSection
+            favoriteTokens={favorites.tokens}
+            outOfDateInfo={favoritesOutOfDate}
+            onDismissOutOfDate={handleDismissOutOfDate}
+            onToggleFavoriteApp={handleToggleFavoriteApp}
+            onToggleFavoriteResource={handleToggleFavoriteResource}
+            onReorderFavorites={handleReorderFavorites}
+            onClearFavorites={handleClearFavorites}
+          />
+
+          <PropertiesSection
+            hasFavoritesAbove={hasFavorites || Boolean(favoritesOutOfDate)}
+          />
 
           <RouteIndexSection
             selectedPropertyId={selectedPropertyId}
             onSelectProperty={handleSelectProperty}
+            favoriteAppIds={favoriteAppIds}
+            onToggleFavoriteApp={handleToggleFavoriteApp}
           />
 
-          <ResourcesSection />
+          <ResourcesSection
+            favoriteResourceUrls={favoriteResourceUrls}
+            onToggleFavoriteResource={handleToggleFavoriteResource}
+          />
 
           <FaqSection />
 

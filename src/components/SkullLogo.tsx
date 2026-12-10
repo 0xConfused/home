@@ -6,14 +6,12 @@ interface SkullLogoProps {
   className?: string;
   size?: number;
   alt?: string;
-  style?: React.CSSProperties;
 }
 
 export const SkullLogo: React.FC<SkullLogoProps> = ({
   className = '',
   size = 60,
   alt = '0xCONFUSED Logo',
-  style,
 }) => {
   return (
     <img
@@ -21,7 +19,7 @@ export const SkullLogo: React.FC<SkullLogoProps> = ({
       alt={alt}
       width={size}
       height={size}
-      style={{ width: `${size}px`, height: `${size}px`, ...style }}
+      style={{ width: `${size}px`, height: `${size}px` }}
       referrerPolicy="no-referrer"
       className={`shrink-0 object-contain drop-shadow-md select-none ${className}`}
       loading="eager"

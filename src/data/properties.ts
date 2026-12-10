@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-export type PropertyCategory =
+type PropertyCategory =
   | 'Reconnaissance'
   | 'Intelligence'
   | 'Injection'
+  | 'Cryptography'
   | 'Strategy'
   | 'Research';
 
-export interface WorkflowStep {
+interface WorkflowStep {
   step: string;
   title: string;
   detail: string;
@@ -22,13 +23,10 @@ export interface ConfusedProperty {
   category: PropertyCategory;
   groupLabel: string;
   title: string;
+  purpose: string;
   summary: string;
   capabilities: string[];
   workflowSteps: WorkflowStep[];
-  inspectedSignals: string[];
-  protocolPosture: string;
-  rfcNotes: string;
-  accentColor: string;
   comingSoon?: boolean;
 }
 
@@ -42,6 +40,8 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
     category: 'Reconnaissance',
     groupLabel: 'Network & Domain Recon',
     title: 'Web Directory Reconnaissance & Intelligence Engine',
+    purpose:
+      'Maps the exposed surface area of a target web origin directly from the browser, discovering nested directories, inferring API endpoints embedded in JavaScript bundles, and exporting OpenAPI 3.1 schemas for security triage. For proper use across arbitrary targets, a CORS bypass is necessary either via CORS proxies or third-party browser extensions.',
     summary:
       'Same-domain URL extraction, directory hierarchy discovery, JavaScript API endpoint inference, OpenAPI 3.1 export, and domain intelligence.',
     capabilities: [
@@ -70,18 +70,6 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
           'Pairs crawl results with DNS, RDAP/WHOIS, and certificate transparency lookups, exporting to OpenAPI 3.1 or JSON session archives.',
       },
     ],
-    inspectedSignals: [
-      'Directory & file hierarchy',
-      'HTTP 2xx–5xx & redirect chains',
-      'JS bundle API routes',
-      'OpenAPI 3.1 schema inference',
-      'robots.txt & sitemap directives',
-      'External domain outbound links',
-    ],
-    protocolPosture: 'HTTPS · Client-First SPA · AGPL-3.0-or-later',
-    rfcNotes:
-      'URI canonicalization, robots.txt parsing, static JS endpoint extraction, and strict SSRF guardrails.',
-    accentColor: '#c30800',
   },
   {
     id: 'whoisnt',
@@ -92,6 +80,8 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
     category: 'Intelligence',
     groupLabel: 'Network & Domain Recon',
     title: 'WHOIS & RDAP Difference Analysis Engine',
+    purpose:
+      'Identifies shared infrastructure, registrar shifts, mail-authentication gaps, and ownership pivots across domains by comparing authoritative WHOIS, RDAP, DNS, TLS, and BGP records side by side.',
     summary:
       'Authoritative WHOIS and RDAP difference engine comparing domain records, EPP status flags, registrars, mail authentication, TLS chains, and BGP infrastructure.',
     capabilities: [
@@ -120,18 +110,6 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
           'Evaluates BGP ASN /24 allocations, PTR reverse DNS, passive DNS history, X.509 validity windows, and sanitized HTTP headers.',
       },
     ],
-    inspectedSignals: [
-      'EPP status & registrar IDs',
-      'SPF / DMARC / DKIM / SOA',
-      'HTML meta & TXT tokens',
-      'X.509 subject & CA chains',
-      'BGP ASN & /24 IPv4 subnets',
-      'CT logs & reverse PTR',
-    ],
-    protocolPosture: 'HTTPS · RDAP & WHOIS · AGPL-3.0-or-later',
-    rfcNotes:
-      'Cross-domain ownership correlation across RDAP, DNS-over-HTTPS, TLS certificates, and HTTP probe responses.',
-    accentColor: '#c300bb',
   },
   {
     id: 'jekyll',
@@ -142,6 +120,8 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
     category: 'Injection',
     groupLabel: 'Payload Tooling & Strategy',
     title: 'JavaScript Injection & Payload Analysis Platform',
+    purpose:
+      'Primarily a learning resource for client-side HTML payload testing and static concealment inspection, letting researchers compile JavaScript into target documents or audit suspicious files for DOM hooking, image XOR, and canvas LSB steganography.',
     summary:
       'Compile and inject JavaScript into HTML documents with built-in static detection for DOM method hooking, XOR/LSB steganography carriers, and obfuscation.',
     capabilities: [
@@ -170,18 +150,6 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
           'Compiles and injects scripts cleanly into target HTML output with toggleable JavaScript execution preview.',
       },
     ],
-    inspectedSignals: [
-      'DOM method hooking & rebinding',
-      'Image onerror XOR carriers',
-      'DOM charset index packers',
-      'Canvas LSB steganography',
-      'Bracket & hex obfuscation',
-      'URL coordinate matrix loaders',
-    ],
-    protocolPosture: 'HTTPS · Client-Side Processing · AGPL-3.0-or-later',
-    rfcNotes:
-      'Single-tag and size-bounded (< 25 MB / < 1 MB) static heuristics designed to isolate concealed payload loaders without false positives.',
-    accentColor: '#bbc300',
   },
   {
     id: 'go',
@@ -191,13 +159,15 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
     modulePath: './go',
     category: 'Strategy',
     groupLabel: 'Payload Tooling & Strategy',
-    title: 'Toroidal Go & UCT/RAVE Engine',
+    title: 'Toroidal Go Board & Position Sandbox',
+    purpose:
+      'Explores edge-free Go on a continuous wraparound board, providing an interactive position editor, custom board dimensions and komi, territory scoring, and an infinite tiled pan-and-zoom viewport for local play and analysis.',
     summary:
-      'Toroidal Go board game with an infinite wraparound grid, interactive position editor, pan-and-zoom viewport, and Pachi-inspired non-neural UCT/RAVE opponent.',
+      'Toroidal Go board with an infinite wraparound grid, interactive position editor, pan-and-zoom viewport, and client-side territory scoring.',
     capabilities: [
       'Infinite Wraparound Grid',
-      'Pachi-Inspired UCT/RAVE AI',
       'Interactive Position Editor',
+      'Territory & Superko Rules',
       'Pan, Zoom & Recenter Controls',
     ],
     workflowSteps: [
@@ -211,37 +181,67 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
         step: '02',
         title: 'Interactive Viewport & Position Editor',
         detail:
-          'Pan and zoom across tiled grid intersections, recenter to the nearest board view, or configure custom stone states via the position editor.',
+          'Pan and zoom across tiled grid intersections, recenter to the nearest board view, or configure custom stone states, board dimensions, and komi.',
       },
       {
         step: '03',
-        title: 'Non-Neural UCT/RAVE Search',
+        title: 'Local Play & Territory Scoring',
         detail:
-          'Plays against a pure client-side Monte Carlo Tree Search engine using Rapid Action Value Estimation (UCT/RAVE) without neural weights.',
+          'Evaluates captures, positional superko and triple-ko states, and final territory counts strictly in browser memory without a backend.',
       },
     ],
-    inspectedSignals: [
-      'Toroidal wraparound liberties',
-      'UCT / RAVE tree playouts',
-      'Custom stone position setup',
-      'Infinite tiled pan & zoom',
-      'Capture & ko state tracking',
-      'Zero-backend client play',
+  },
+  {
+    id: 'argon2key',
+    index: '05',
+    subdomain: 'argon2key.0xconfused.com',
+    url: 'https://argon2key.0xconfused.com',
+    modulePath: './argon2key',
+    category: 'Cryptography',
+    groupLabel: 'Cryptography & Key Derivation',
+    title: 'Browser-Local Argon2id Symmetric Key Derivation Engine',
+    purpose:
+      'Provides a way to create a large, high-entropy symmetric key from an easy-to-remember seed, deriving deterministic or salted output strictly inside browser memory using RFC 9106 Argon2id in an isolated WebAssembly worker with OWASP parameter floors and immediate buffer zeroization.',
+    summary:
+      '100% browser-local RFC 9106 Argon2id WebAssembly symmetric key generator with HKDF-SHA256 seed expansion, OWASP security floors, and memory zeroization.',
+    capabilities: [
+      'RFC 9106 Argon2id WASM',
+      'HKDF-SHA256 Seed Expansion',
+      'OWASP Security Parameter Floors',
+      'Isolated Worker & Zeroization',
     ],
-    protocolPosture: 'HTTPS · Pure Client Engine · AGPL-3.0-or-later',
-    rfcNotes:
-      'Deterministic Monte Carlo Tree Search with Rapid Action Value Estimation operating on wraparound toroidal board geometry.',
-    accentColor: '#c36a00',
+    workflowSteps: [
+      {
+        step: '01',
+        title: 'HKDF Expansion & Salt Binding',
+        detail:
+          'Expands input seeds via HKDF-SHA256 with deterministic IKM padding, enforcing non-degenerate 128-bit CSPRNG, seeded, or custom salts and optional keyed pepper.',
+      },
+      {
+        step: '02',
+        title: 'OWASP Parameter Floor Enforcement',
+        detail:
+          'Validates Argon2id memory, time cost, and parallelism bounds against OWASP minimums before allocating WebAssembly linear memory.',
+      },
+      {
+        step: '03',
+        title: 'Isolated WASM & Zeroization',
+        detail:
+          'Derives symmetric keys inside an isolated WebAssembly Web Worker and zeroizes intermediate key and seed buffers immediately after derivation.',
+      },
+    ],
   },
   {
     id: 'blog',
-    index: '05',
+    index: '06',
     subdomain: 'blog.0xconfused.com',
     url: 'https://blog.0xconfused.com',
     modulePath: './blog',
     category: 'Research',
     groupLabel: 'Writeups & Research',
     title: 'Security Research, Detection Engineering & Writeups',
+    purpose:
+      'Planned publication space for technical notes on detection engineering, type confusion research, threat triage workflows, and architecture breakdowns behind 0xCONFUSED tooling.',
     summary:
       'Coming soon: technical writeups covering detection engineering, type confusion and vulnerability research, threat triage notes, and standalone tooling breakdowns.',
     capabilities: [
@@ -270,24 +270,12 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
           'Breaks down design tradeoffs, implementation notes, and standalone tooling workflows built for practical threat triage.',
       },
     ],
-    inspectedSignals: [
-      'Detection rule engineering',
-      'Type confusion mechanics',
-      'Threat triage playbooks',
-      'Payload & binary triage',
-      'Tool design breakdowns',
-      'Zero-telemetry reading',
-    ],
-    protocolPosture: 'HTTPS · Coming Soon',
-    rfcNotes: 'Upcoming security research and detection engineering blog planned for blog.0xconfused.com.',
-    accentColor: '#737373',
     comingSoon: true,
   },
 ];
 
-export interface FaqItem {
+interface FaqItem {
   index: string;
-  tag: string;
   question: string;
   answer: string;
 }
@@ -311,7 +299,6 @@ export interface MediaAsset {
   sizeLabel: string;
   kind: 'image' | 'font';
   bundleFilename?: string;
-  copyright?: string;
   licenseName: string;
   licenseHref?: string;
   variants?: MediaVariant[];
@@ -327,7 +314,6 @@ export const MEDIA_ASSETS: MediaAsset[] = [
     dimensions: '8410 × 9210',
     sizeLabel: '576 KB',
     kind: 'image',
-    copyright: '0xCONFUSED',
     licenseName: 'CC BY-NC 4.0',
     licenseHref: './assets/CC-BY-NC-4.0.txt',
   },
@@ -341,7 +327,6 @@ export const MEDIA_ASSETS: MediaAsset[] = [
     sizeLabel: '3.0 MB ZIP',
     kind: 'image',
     bundleFilename: '0xconfused-backgrounds.zip',
-    copyright: '0xCONFUSED',
     licenseName: 'CC BY-NC 4.0',
     licenseHref: './assets/CC-BY-NC-4.0.txt',
     variants: [
@@ -380,7 +365,6 @@ export const MEDIA_ASSETS: MediaAsset[] = [
     dimensions: '32 / 48 / 64 / 128 px',
     sizeLabel: '97 KB',
     kind: 'image',
-    copyright: '0xCONFUSED',
     licenseName: 'CC BY-NC 4.0',
     licenseHref: './assets/CC-BY-NC-4.0.txt',
   },
@@ -394,7 +378,6 @@ export const MEDIA_ASSETS: MediaAsset[] = [
     sizeLabel: '41 KB ZIP',
     kind: 'font',
     bundleFilename: 'glitch-goblin-1.10-ofl.zip',
-    copyright: 'Copyright 2023 GGBotNet',
     licenseName: 'SIL OFL-1.1',
     licenseHref: './fonts/OFL.txt',
   },
@@ -403,34 +386,29 @@ export const MEDIA_ASSETS: MediaAsset[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     index: '01',
-    tag: 'PRIVACY',
     question: 'Does any 0xconfused.com tool track users or store PII?',
     answer:
       'No. All properties operate without analytics beacons, tracking cookies, or third-party telemetry scripts. Processing stays client-side in your browser session or queries public protocol endpoints directly without retaining PII. However, requests sent to free third-party APIs, public CORS proxies, or external lookup services rely on infrastructure outside the control of 0xconfused.com applications, and their data handling or logging policies are governed by those external providers.',
   },
   {
     index: '02',
-    tag: 'RECON',
     question: 'Why is ./crawler only returning one result?',
     answer:
       'Browsers enforce Cross-Origin Resource Sharing (CORS): unless the target server sends Access-Control-Allow-Origin headers permitting crawler.0xconfused.com, the browser blocks reading the page body, so ./crawler cannot parse links and stops after the initial target entry. In Recon Parameters, No Proxy (Direct) works only on CORS-enabled or same-origin targets; Public Proxy routes requests through CORS relays (such as cors.dev, corsproxy.io, or codetabs) that inject the response header though they may face rate limits; and Custom Proxy sends fetches through your own proxy endpoint to bypass CORS without shared public limits.',
   },
   {
     index: '03',
-    tag: 'SANDBOX',
     question: 'Why is my output file from ./jekyll not running the JavaScript?',
     answer:
       'Execution depends heavily on how and where the HTML output is opened. Opening a file directly over file:// enforces opaque origin rules that block ES modules, fetch calls, storage APIs, and cross-origin canvas reads; serving over http:// or https:// is often required. Host environments can also block scripts via Content Security Policy (CSP script-src/nonces), <iframe sandbox> restrictions, or previewers/viewers that strip inline <script> tags and event handlers (such as image onerror triggers). Check the browser DevTools console for CSP, CORS, or syntax errors, verify JS execution is enabled in the viewer, and confirm the target HTML includes the expected DOM hooks before delivery.',
   },
   {
     index: '04',
-    tag: 'ENGINE',
     question: 'Can I play ./go online?',
     answer: 'No.',
   },
   {
     index: '05',
-    tag: 'LICENSE',
     question: 'How are the applications licensed and hosted?',
     answer:
       'All 0xCONFUSED web properties are released under AGPL-3.0-or-later and deploy as static builds.',
@@ -613,7 +591,7 @@ export const SUGGESTED_RESOURCES: SuggestedResource[] = [
   },
   {
     index: '13',
-    title: 'Windows Shellcoding — Part 1',
+    title: 'Windows Shellcoding - Part 1',
     domain: 'cocomelonc.github.io',
     url: 'https://cocomelonc.github.io/tutorial/2021/10/27/windows-shellcoding-1.html',
     category: 'x86 & Shellcode',

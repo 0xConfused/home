@@ -83,7 +83,7 @@ export const FullscreenHeroStage: React.FC<FullscreenHeroStageProps> = ({
           }
           role={canInteractWordmark ? 'button' : undefined}
           tabIndex={canInteractWordmark ? 0 : -1}
-          aria-label={canInteractWordmark ? '0xCONFUSED — Enter applications' : undefined}
+          aria-label={canInteractWordmark ? '0xCONFUSED - Enter featured' : undefined}
           className={`hero-wordmark-transfer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#c30800] ${
             canInteractWordmark ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
           }`}
@@ -100,7 +100,7 @@ export const FullscreenHeroStage: React.FC<FullscreenHeroStageProps> = ({
         </div>
       </div>
 
-      {/* 100vh Title Page — collapsed once dismissed until user jumps to #splash or clicks 0xCONFUSED */}
+      {/* 100vh Title Page: collapsed once dismissed until user jumps to #splash or clicks 0xCONFUSED */}
       {!heroDismissed && (
         <section
           id="splash"

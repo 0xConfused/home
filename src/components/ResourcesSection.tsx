@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import React, { useState, useMemo } from 'react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowUpRight, Search, Star, X } from 'lucide-react';
 import { SUGGESTED_RESOURCES, ResourceCategory } from '../data/properties';
+
+interface ResourcesSectionProps {
+  favoriteResourceUrls: string[];
+  onToggleFavoriteResource: (url: string, anchorEl?: HTMLElement | null) => void;
+}
 
 const FILTER_OPTIONS: Array<'All' | ResourceCategory> = [
   'All',
@@ -31,9 +36,16 @@ function compileSearchRegex(raw: string): { regex: RegExp | null; error: string 
   }
 }
 
-export const ResourcesSection: React.FC = () => {
+export const ResourcesSection: React.FC<ResourcesSectionProps> = ({
+  favoriteResourceUrls,
+  onToggleFavoriteResource,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ResourceCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const favoriteSet = useMemo(
+    () => new Set(favoriteResourceUrls),
+    [favoriteResourceUrls]
+  );
 
   const { regex, error: regexError } = useMemo(
     () => compileSearchRegex(searchQuery),
@@ -171,20 +183,23 @@ export const ResourcesSection: React.FC = () => {
                 idx >= filteredResources.length - (hasOddTail ? 1 : 2);
               const isLeftColumn = idx % 2 === 0;
               const spanFullRow = hasOddTail && isLast;
+              const isFav = favoriteSet.has(resource.url);
 
               return (
-                <a
+                <div
                   key={resource.index}
-                  href={resource.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`group p-5 bg-[#141414]/75 hover:bg-[#1a1a1a]/90 transition-colors flex items-start justify-between gap-4 border-[#2e2e2e] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c30800] ${
+                  className={`group p-5 bg-[#141414]/75 hover:bg-[#1a1a1a]/90 transition-colors flex items-start justify-between gap-4 border-[#2e2e2e] ${
                     !isLast ? 'border-b' : ''
                   } ${!isBottomRowDesktop ? 'md:border-b' : 'md:border-b-0'} ${
                     isLeftColumn && !spanFullRow ? 'md:border-r' : ''
                   } ${spanFullRow ? 'md:col-span-2' : ''}`}
                 >
-                  <div className="min-w-0 flex-1">
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 flex-1 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c30800]"
+                  >
                     <div className="flex flex-wrap items-center gap-2 font-mono text-xs mb-1.5">
                       <span className="text-[#737373] font-bold">{resource.index}.</span>
                       <span className="text-[#c30800] truncate">{resource.domain}</span>
@@ -199,15 +214,38 @@ export const ResourcesSection: React.FC = () => {
                     <p className="text-xs text-[#8c8c8c] leading-relaxed mt-1">
                       {resource.note}
                     </p>
-                  </div>
+                  </a>
 
-                  <span
-                    aria-hidden="true"
-                    className="w-8 h-8 shrink-0 flex items-center justify-center bg-[#0d0d0d] border border-[#383838] group-hover:border-[#c30800] group-hover:bg-[#262626] text-[#8c8c8c] group-hover:text-[#f0f0f0] transition-colors mt-0.5"
-                  >
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </a>
+                  <div className="flex items-center gap-2 shrink-0 mt-0.5">
+                    <button
+                      type="button"
+                      onClick={(e) => onToggleFavoriteResource(resource.url, e.currentTarget)}
+                      aria-pressed={isFav}
+                      aria-label={
+                        isFav
+                          ? `Remove ${resource.title} from favorites`
+                          : `Add ${resource.title} to favorites`
+                      }
+                      className={`w-8 h-8 flex items-center justify-center bg-[#0d0d0d] border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c30800] ${
+                        isFav
+                          ? 'border-[#c30800] text-[#c30800] hover:bg-[#262626]'
+                          : 'border-[#383838] text-[#737373] hover:text-[#f0f0f0] hover:border-[#c30800] hover:bg-[#262626]'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                    </button>
+
+                    <a
+                      href={resource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${resource.title}`}
+                      className="w-8 h-8 flex items-center justify-center bg-[#0d0d0d] border border-[#383838] group-hover:border-[#c30800] group-hover:bg-[#262626] text-[#8c8c8c] group-hover:text-[#f0f0f0] transition-colors"
+                    >
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
               );
             })}
           </div>

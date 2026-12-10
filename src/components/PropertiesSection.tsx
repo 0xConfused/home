@@ -78,7 +78,13 @@ function resourceToSlide(resource: SuggestedResource, indexLabel: string): Featu
   };
 }
 
-export const PropertiesSection: React.FC = () => {
+interface PropertiesSectionProps {
+  hasFavoritesAbove?: boolean;
+}
+
+export const PropertiesSection: React.FC<PropertiesSectionProps> = ({
+  hasFavoritesAbove = false,
+}) => {
   const [selection] = useState(() => {
     const liveApps = pickRandomDistinct(
       CONFUSED_PROPERTIES.filter((p) => !p.comingSoon),
@@ -184,7 +190,9 @@ export const PropertiesSection: React.FC = () => {
     <section
       id="featured"
       aria-labelledby="featured-heading"
-      className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-12 scroll-mt-0"
+      className={`relative z-20 max-w-6xl mx-auto px-4 sm:px-6 ${
+        hasFavoritesAbove ? 'pt-8 pb-12 scroll-mt-20' : 'pt-24 pb-12 scroll-mt-0'
+      }`}
     >
       {/* Unified Title Header & Attached Carousel */}
       <div className="scroll-reveal group border border-[#383838] bg-[#141414]/88 backdrop-blur-[2px] overflow-hidden">

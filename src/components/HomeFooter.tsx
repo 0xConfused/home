@@ -10,9 +10,9 @@ export const HomeFooter: React.FC<HomeFooterProps> = ({ onScrollTop }) => {
   return (
     <footer
       id="site-footer"
-      className="no-print site-footer relative z-10 w-full border-t border-[#383838] bg-[#090909] text-[#8c8c8c] font-mono text-xs"
+      className="relative z-10 w-full border-t border-[#383838] bg-[#090909] text-[#8c8c8c] font-mono text-xs"
     >
-      <div className="wrap footer-wrap">
+      <div className="footer-wrap">
         <div className="footer-primary-row">
           <div className="footer-identity font-mono">
             <button
@@ -20,7 +20,7 @@ export const HomeFooter: React.FC<HomeFooterProps> = ({ onScrollTop }) => {
               onClick={onScrollTop}
               className="footer-handle font-glitch font-normal cursor-pointer bg-transparent border-0 p-0"
               title="0xCONFUSED"
-              aria-label="0xCONFUSED — Return to top"
+              aria-label="0xCONFUSED - Return to top"
             >
               <span>0xCONFUSED</span>
             </button>

@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import React, { useMemo } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Star } from 'lucide-react';
 import { CONFUSED_PROPERTIES, ConfusedProperty } from '../data/properties';
 
 interface RouteIndexSectionProps {
   selectedPropertyId: string;
   onSelectProperty: (property: ConfusedProperty) => void;
+  favoriteAppIds: string[];
+  onToggleFavoriteApp: (id: string, anchorEl?: HTMLElement | null) => void;
 }
 
 export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
   selectedPropertyId,
   onSelectProperty,
+  favoriteAppIds,
+  onToggleFavoriteApp,
 }) => {
   const activeSpec = useMemo(() => {
     return (
@@ -19,6 +23,8 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
       CONFUSED_PROPERTIES[0]
     );
   }, [selectedPropertyId]);
+  const favoriteSet = useMemo(() => new Set(favoriteAppIds), [favoriteAppIds]);
+  const isActiveFavorite = favoriteSet.has(activeSpec.id);
 
   return (
     <section
@@ -101,6 +107,29 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => onToggleFavoriteApp(activeSpec.id, e.currentTarget)}
+                    aria-pressed={isActiveFavorite}
+                    aria-label={
+                      isActiveFavorite
+                        ? `Remove ${activeSpec.modulePath} from favorites`
+                        : `Add ${activeSpec.modulePath} to favorites`
+                    }
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-mono font-bold uppercase tracking-wider border rounded-none transition-colors whitespace-nowrap cursor-pointer ${
+                      isActiveFavorite
+                        ? 'bg-[#262626] border-[#c30800] text-[#f0f0f0]'
+                        : 'bg-[#141414] hover:bg-[#262626] border-[#383838] hover:border-[#c30800] text-[#8c8c8c] hover:text-[#f0f0f0]'
+                    }`}
+                  >
+                    <Star
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isActiveFavorite ? 'text-[#c30800] fill-current' : 'text-[#8c8c8c]'
+                      }`}
+                    />
+                    <span>{isActiveFavorite ? 'Favorited' : 'Favorite'}</span>
+                  </button>
+
                   {activeSpec.comingSoon ? (
                     <span className="inline-flex items-center px-4 py-2 min-h-[40px] text-xs font-mono font-bold uppercase tracking-wider text-[#8c8c8c] bg-[#141414] border border-[#383838] whitespace-nowrap">
                       Coming Soon
@@ -118,6 +147,16 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
                     </a>
                   )}
                 </div>
+              </div>
+
+              {/* Purpose */}
+              <div className="py-5 border-b border-[#2e2e2e]">
+                <h4 className="font-mono text-[11px] uppercase tracking-wider text-[#737373] mb-2.5">
+                  Purpose
+                </h4>
+                <p className="text-sm text-[#8c8c8c] leading-relaxed max-w-3xl">
+                  {activeSpec.purpose}
+                </p>
               </div>
 
               {/* Execution Workflow (3 Real Steps) */}

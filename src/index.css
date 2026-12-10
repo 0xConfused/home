@@ -24,7 +24,6 @@
   --color-seed-01: #770500;
   --color-seed-02: #6b665a;
   --color-seed-03: #333333;
-  --topbar-height: 65px;
   --gradient-accent: linear-gradient(135deg, #c30800 0%, #770500 100%);
 }
 
@@ -52,7 +51,7 @@
   --color-seed-03: #333333;
 }
 
-/* Glitch Goblin (v1.10) — Copyright 2023 GGBotNet — Licensed under SIL Open Font License 1.1 (./fonts/OFL.txt) */
+/* Glitch Goblin (v1.10) - Copyright 2023 GGBotNet - Licensed under SIL Open Font License 1.1 (./fonts/OFL.txt) */
 
 .font-glitch {
   font-family: 'Glitch Goblin', 'Rubik Glitch', 'Chakra Petch', monospace;
@@ -63,6 +62,7 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
+    overflow-anchor: none;
     background-color: #0d0d0d;
     scrollbar-width: thin;
     scrollbar-color: #383838 #0d0d0d;
@@ -319,20 +319,6 @@ footer {
   padding-right: 4px;
 }
 
-.footer-links a {
-  font-family: var(--font-mono, 'Fira Code', monospace);
-  font-size: 11px;
-  color: var(--text-muted, #8c8c8c);
-  text-decoration: none;
-  transition: color .15s ease;
-  letter-spacing: .06em;
-  font-weight: 600;
-}
-
-.footer-links a:hover {
-  color: var(--color-accent-hover, #f60a00);
-}
-
 /* ==========================================================================
    0xCONFUSED Homepage Fullscreen Hero -> Content Scroll Transitions
    Compositor-only transforms & opacity, respecting prefers-reduced-motion
@@ -555,7 +541,3 @@ footer {
     animation: none !important;
   }
 }
-
-
-
-
