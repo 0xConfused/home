@@ -82,9 +82,6 @@ export const ResourcesSection: React.FC<ResourcesSectionProps> = ({
         <div className="h-[2px] w-full bg-gradient-to-r from-[#c30800] via-[#c300bb] to-[#bbc300]" />
 
         <div className="p-6 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e]">
-          <p className="font-mono text-xs text-[#8c8c8c] mb-1.5">
-            External Tooling &amp; Documentation
-          </p>
           <h2
             id="resources-heading"
             className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"

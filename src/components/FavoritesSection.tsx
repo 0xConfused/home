@@ -434,9 +434,6 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
 
         <div className="p-6 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs leading-4 text-[#8c8c8c] mb-1.5">
-              Saved Applications &amp; Resources
-            </p>
             <h2
               id="favorites-heading"
               className="text-xl sm:text-2xl leading-7 sm:leading-8 font-bold tracking-tight text-[#f0f0f0]"

@@ -6,6 +6,7 @@ type PropertyCategory =
   | 'Injection'
   | 'Cryptography'
   | 'Strategy'
+  | 'Analysis'
   | 'Research';
 
 interface WorkflowStep {
@@ -232,8 +233,48 @@ export const CONFUSED_PROPERTIES: ConfusedProperty[] = [
     ],
   },
   {
-    id: 'blog',
+    id: 'regex-tree',
     index: '06',
+    subdomain: 'regex-tree.0xconfused.com',
+    url: 'https://regex-tree.0xconfused.com/',
+    modulePath: './regex-tree',
+    category: 'Analysis',
+    groupLabel: 'Regex & Automata Analysis',
+    title: 'Hyperscan Parsing Visualization Engine',
+    purpose:
+      'Parses regular expressions into an AST and expands alternations into a non-backtracking logic tree with configurable branch caps, Hyperscan compatibility diagnostics, and exportable vector or raster diagrams.',
+    summary:
+      'Hyperscan-compliant regex OR-expansion and non-backtracking logic tree analyzer with HS_FLAG controls, compatibility diagnostics, and SVG/PNG export.',
+    capabilities: [
+      'Regex AST & OR-Expansion',
+      'Non-Backtracking Diagnostics',
+      'HS_FLAG Option Controls',
+      'SVG & PNG Tree Export',
+    ],
+    workflowSteps: [
+      {
+        step: '01',
+        title: 'Expression & Flag Parsing',
+        detail:
+          'Parses input patterns with Hyperscan flag options (such as caseless, dotall, multiline, ungreedy, UTF, and UCP) and validates syntax and bounds.',
+      },
+      {
+        step: '02',
+        title: 'Automata Compatibility Check',
+        detail:
+          'Flags non-Hyperscan constructs including backreferences, lookarounds, atomic groups, conditionals, recursion, possessive quantifiers, and backtracking control verbs.',
+      },
+      {
+        step: '03',
+        title: 'Logic Tree Expansion & Export',
+        detail:
+          'Expands OR branches up to a configurable branch cap into a visual logic tree that exports directly to SVG vector or PNG image files.',
+      },
+    ],
+  },
+  {
+    id: 'blog',
+    index: '07',
     subdomain: 'blog.0xconfused.com',
     url: 'https://blog.0xconfused.com',
     modulePath: './blog',

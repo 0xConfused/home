@@ -18,7 +18,7 @@ interface LoadedFavoritesResult {
 
 // Bump this version (1..63) whenever catalog items are added, removed, or reordered
 // so persisted bitfields remain aligned with the current site catalog.
-export const FAVORITES_COOKIE_VERSION = 2;
+export const FAVORITES_COOKIE_VERSION = 3;
 
 const VERSION_BITS = 6;
 const MODE_BITS = 1;

@@ -200,18 +200,13 @@ export const PropertiesSection: React.FC<PropertiesSectionProps> = ({
         <div className="h-[2px] w-full bg-gradient-to-r from-[#c30800] via-[#c300bb] to-[#bbc300] hover-accent-hue" />
 
         {/* Section Title Header */}
-        <div className="p-6 sm:p-7 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div>
-            <p className="font-mono text-xs text-[#8c8c8c] mb-2">
-              0xconfused.com · Live Applications &amp; Curated Resources
-            </p>
-            <h2
-              id="featured-heading"
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-[#f0f0f0] text-balance"
-            >
-              01. Featured
-            </h2>
-          </div>
+        <div className="p-6 sm:p-7 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e]">
+          <h2
+            id="featured-heading"
+            className="text-2xl sm:text-3xl font-bold tracking-tight text-[#f0f0f0] text-balance"
+          >
+            01. Featured
+          </h2>
         </div>
 
         {/* Attached Application Carousel */}

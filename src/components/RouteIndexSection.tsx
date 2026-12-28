@@ -36,18 +36,13 @@ export const RouteIndexSection: React.FC<RouteIndexSectionProps> = ({
         <div className="h-[2px] w-full bg-gradient-to-r from-[#c30800] via-[#c300bb] to-[#bbc300]" />
 
         {/* Section Header */}
-        <div className="p-6 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e] flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs text-[#8c8c8c] mb-1.5">
-              Architecture &amp; Capabilities Breakdown
-            </p>
-            <h2
-              id="applications-heading"
-              className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
-            >
-              02. Applications
-            </h2>
-          </div>
+        <div className="p-6 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e]">
+          <h2
+            id="applications-heading"
+            className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
+          >
+            02. Applications
+          </h2>
         </div>
 
         {/* Interactive Split: Left Selector Rail + Right Technical Breakdown Sheet */}

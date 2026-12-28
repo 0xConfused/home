@@ -172,9 +172,6 @@ export const MediaSection: React.FC = () => {
       <div className="scroll-reveal border border-[#383838] bg-[#141414]/88 backdrop-blur-[2px]">
         <div className="h-[2px] w-full bg-gradient-to-r from-[#c30800] via-[#c300bb] to-[#bbc300]" />
         <div className="p-6 backdrop-blur-sm bg-gradient-to-r from-[#c30800]/10 via-transparent to-transparent border-b border-[#2e2e2e]">
-          <p className="font-mono text-xs text-[#8c8c8c] mb-1.5">
-            Brand &amp; Visual Assets
-          </p>
           <h2
             id="media-heading"
             className="text-xl sm:text-2xl font-bold tracking-tight text-[#f0f0f0]"
